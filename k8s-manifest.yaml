@@ -1,0 +1,49 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: cert-expiry-monitor
+  #namespace: adminorg
+spec:
+  timeZone: "Asia/Kolkata"
+  schedule: "0/5 * * * *"   #Daily 8am 
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+          - name: cert-monitor
+            image: 836713645333.dkr.ecr.us-east-2.amazonaws.com/cert_monitor:latest
+            env:
+            - name: SNS_TOPIC_ARN
+              value: "arn:aws:sns:us-east-2:836713645333:TLS-SSL-expiry-alerts"
+            - name: THRESHOLD_DAYS
+              value: "400"
+            - name: TARGETS
+              value: "peer0-adminorg.adminorg.svc:30000,peer1-adminorg.adminorg.svc:30000"
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: aws-creds
+                  key: AWS_ACCESS_KEY_ID
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: aws-creds
+                  key: AWS_SECRET_ACCESS_KEY
+            - name: AWS_REGION
+              valueFrom:
+                secretKeyRef:
+                  name: aws-creds
+                  key: AWS_DEFAULT_REGION
+            volumeMounts:
+            - name: ca-cert-volume
+              mountPath: /certs/ca/tls_ca.crt
+              subPath: tls_ca.crt
+              readOnly: true         
+          volumes:
+          - name: ca-cert-volume
+            secret:
+              secretName: tlsca-cert-secret                     
