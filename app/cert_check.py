@@ -12,6 +12,7 @@ THRESHOLD_DAYS = int(os.getenv("THRESHOLD_DAYS", "45"))
 SNS_TOPIC_ARN = os.getenv("SNS_TOPIC_ARN")
 TARGETS = os.getenv("TARGETS", "")
 REGION = os.getenv("AWS_REGION", "us-east-2")
+ENVIRONMENT_CLUSTER = os.getenv("ENVIRONMENT", "unknown")
 
 CA_FILE = "/certs/ca/tls_ca.crt"
 
@@ -100,7 +101,7 @@ def main():
 
             This is an automated notification to inform you that the SSL/TLS certificate 
             for the Blockchain internal certificates is set to expire:
-            
+            ENVIRONMENT_CLUSTER: {ENVIRONMENT_CLUSTER}
             {chr(10).join(alerts)}
 
             To avoid any service disruption, please ensure the certificate is renewed 

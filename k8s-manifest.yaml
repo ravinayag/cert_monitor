@@ -22,7 +22,9 @@ spec:
             - name: THRESHOLD_DAYS
               value: "400"
             - name: TARGETS
-              value: "peer0-adminorg.adminorg.svc:30000,peer1-adminorg.adminorg.svc:30000"
+              value: "ica-orderer.orderer.svc:7051,orderer0-orderer.orderer.svc:30000,orderer1-orderer.orderer.svc:30000,orderer2-orderer.orderer.svc:30000"
+            - name: ENVIRONMENT
+              value: Production        
             - name: AWS_ACCESS_KEY_ID
               valueFrom:
                 secretKeyRef:
